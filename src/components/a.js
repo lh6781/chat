@@ -1,0 +1,36 @@
+let a = {
+  event: "node_started",
+  conversation_id: "aa0a5319-a213-4e14-9881-3c53649a5a6c",
+  message_id: "c2e0ed6d-46da-4341-b57c-cde7c1c76abd",
+  created_at: 1745293933,
+  task_id: "7dedeed3-9e6c-46a9-b293-20fa799311e9",
+  workflow_run_id: "c56d8faa-64bb-4a49-b8bf-1da6809c18a5",
+  data: {
+    id: "5fed8c82-b7c2-41c4-9560-4198d0e55183",
+    node_id: "1745224596318",
+    node_type: "if-else",
+    title: "\u6761\u4ef6\u5206\u652f",
+    index: 4,
+    predecessor_node_id: "1745224583775",
+    inputs: null,
+    created_at: 1745293933,
+    extras: {},
+    parallel_id: null,
+    parallel_start_node_id: null,
+    parent_parallel_id: null,
+    parent_parallel_start_node_id: null,
+    iteration_id: null,
+    parallel_run_id: null,
+  },
+};
+
+let b = {
+  event: "message",
+  conversation_id: "10d5436d-0b98-44ea-be0e-2bab820e76af",
+  message_id: "cba54f6b-ffaf-4033-b673-e4070cfbc4c3",
+  created_at: 1745298658,
+  task_id: "48fd6780-65d4-42a3-84b1-6163129cf687",
+  id: "cba54f6b-ffaf-4033-b673-e4070cfbc4c3",
+  answer: "2",
+  from_variable_selector: ["llm", "text"],
+};
