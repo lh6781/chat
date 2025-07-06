@@ -30,6 +30,15 @@ if (cookieUser) {
 .app {
   // width: 100vw;
   height: 100%;
-  // background: url('@/assets/zz.png') center no-repeat;
+  // background: url('@/assets/chat/bgt.png') center no-repeat;
+  // background-size: 100%;
+  // background-size: auto;
+  // background-repeat: no-repeat;
+  // background-position: center;
+  /* 背景图片 + 半透明颜色遮罩 */
+  // background: 
+  //   linear-gradient(rgba(12, 41, 76, 0.8), rgba(12, 41, 76, 0.8)),
+  //   url("@/assets/chat/bgt.png") center/cover;
+
 }
 </style>

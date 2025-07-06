@@ -9,7 +9,7 @@ export default {
     },
     //登录验证码
     captchaImage: {
-      url: "/captchaImage",
+      url: "/captcha/generate",
       auth: false,
       method: "get",
       loading: true,
@@ -26,6 +26,26 @@ export default {
       url: "/system/user/profile/updatePwd",
       auth: false,
       method: "put",
+      loading: true,
+    },
+    //反馈
+    add: {
+      url: "/common/exceptionRecord/add",
+      auth: false,
+      method: "post",
+      loading: true,
+    },
+    //在线用户
+    list: {
+      url: "/monitor/online/list",
+      auth: false,
+      method: "get",
+      loading: true,
+    },
+    noPwdLogin: {
+      url: "/noPwdLogin",
+      auth: false,
+      method: "get",
       loading: true,
     },
   },

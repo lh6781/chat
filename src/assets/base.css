@@ -85,3 +85,107 @@ li {
 a {
   color: #fff;
 }
+/* Mermaid 图表样式 */
+.mermaid {
+  margin: 1em 0;
+  text-align: center;
+  overflow-x: auto;
+}
+/* Markdown 样式 */
+/* #output h1,
+#output h2,
+#output h3,
+#output h4,
+#output h5,
+#output h6,
+.chat-message h1,
+.chat-message h2,
+.chat-message h3,
+.chat-message h4,
+.chat-message h5,
+.chat-message h6 {
+  margin-top: 1em;
+  margin-bottom: 0.5em;
+  color: #333;
+}
+#output h1,
+.chat-message h1 {
+  font-size: 1.8em;
+  border-bottom: 1px solid #eee;
+  padding-bottom: 0.3em;
+}
+#output h2,
+.chat-message h2 {
+  font-size: 1.5em;
+  border-bottom: 1px solid #eee;
+  padding-bottom: 0.3em;
+}
+#output h3,
+.chat-message h3 {
+  font-size: 1.3em;
+}
+#output p,
+.chat-message p {
+  margin: 1em 0;
+  line-height: 1.6;
+}
+#output ul,
+#output ol,
+.chat-message ul,
+.chat-message ol {
+  padding-left: 2em;
+  margin: 1em 0;
+}
+#output li,
+.chat-message li {
+  margin: 0.5em 0;
+}
+#output pre,
+.chat-message pre {
+  background-color: #f6f8fa;
+  border-radius: 3px;
+  padding: 16px;
+  overflow: auto;
+}
+#output code,
+.chat-message code {
+  font-family: monospace;
+  background-color: rgba(27, 31, 35, 0.05);
+  padding: 0.2em 0.4em;
+  border-radius: 3px;
+  font-size: 85%;
+}
+#output pre code,
+.chat-message pre code {
+  background-color: transparent;
+  padding: 0;
+}
+#output blockquote,
+.chat-message blockquote {
+  margin: 1em 0;
+  padding: 0 1em;
+  color: #6a737d;
+  border-left: 0.25em solid #dfe2e5;
+}
+#output table,
+.chat-message table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 1em 0;
+}
+#output th,
+#output td,
+.chat-message th,
+.chat-message td {
+  border: 1px solid #ddd;
+  padding: 8px;
+  text-align: left;
+}
+#output th,
+.chat-message th {
+  background-color: #f2f2f2;
+}
+#output img,
+.chat-message img {
+  max-width: 100%;
+} */

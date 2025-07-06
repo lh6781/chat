@@ -1,143 +1,255 @@
-export function deepMergeObjects(obj1: any, obj2: any): any {
-  // 如果obj1或obj2不是对象，则直接返回obj2
-  if (typeof obj1 !== 'object' || obj1 === null || typeof obj2 !== 'object' || obj2 === null) {
-    return obj2
-  }
-
-  // 如果obj1和obj2都是数组，则处理数组的合并
-  if (Array.isArray(obj1) && Array.isArray(obj2)) {
-    return obj2.map((item, index) => {
-      if (index < obj1.length) {
-        return deepMergeObjects(obj1[index], item)
-      }
-      return item
-    })
-  }
-
-  // 创建一个新的对象来存储合并结果
-  const merged: any = { ...obj1 }
-
-  // 合并obj2中的键值对
-  for (const key in obj2) {
-    // eslint-disable-next-line no-prototype-builtins
-    if (obj2.hasOwnProperty(key)) {
-      merged[key] = deepMergeObjects(obj1[key], obj2[key])
-    }
-  }
-
-  return merged
-}
-
-export function convertToBeijingDate(
-  utcDateString: any,
-  includeDate: boolean = true, // 控制是否包含日期
-  includeHours: boolean = false, // 控制是否包含小时
-  includeSeconds: boolean = false, // 控制是否包含秒
-  includeYearMonth: boolean = false // 只显示日期
+import * as echarts from "echarts";
+import { useChatStore, useUserStore } from "@/stores/chat";
+var categoryMap: any = {
+  1: "I类",
+  2: "II类",
+  3: "III类",
+  4: "IV类",
+  5: "V类",
+  6: "劣V类",
+};
+var colors = ["#A8E6CE", "#66CDAA", "#FFD700", "#FFA500", "#FF6347", "#DC143C"];
+export function extractDayCalendarAndCleanText(
+  markdownText: string,
+  messagesIndex: number
 ) {
-  const utcDate = new Date(utcDateString)
-  const beijingDate = new Date(utcDateString)
+  const regex = /<dayCalendar>([\s\S]*?)<\/dayCalendar>/g;
+  let calendarData: any[] = [];
+  let matchIndex = 0;
 
-  const year = beijingDate.getFullYear()
-  const month = String(beijingDate.getMonth() + 1).padStart(2, '0')
-  const day = String(beijingDate.getDate()).padStart(2, '0')
+  const cleanedText = markdownText
+    .replace(regex, (match, json) => {
+      try {
+        const parsed = JSON.parse(json);
 
-  if (includeYearMonth) {
-    return `${year}-${month}`
-  }
+        // 处理空数组或空对象的情况
+        const isEmptyArray = Array.isArray(parsed) && parsed.length === 0;
+        const isEmptyObject =
+          parsed && typeof parsed === "object" && !Array.isArray(parsed) && Object.keys(parsed).length === 0;
 
-  if (includeDate) {
-    const datePart = `${year}-${month}-${day}`
-    if (includeHours) {
-      const hours = String(beijingDate.getHours()).padStart(2, '0')
-      const minutes = String(beijingDate.getMinutes()).padStart(2, '0')
-      if (includeSeconds) {
-        const seconds = String(beijingDate.getSeconds()).padStart(2, '0')
-        return `${datePart} ${hours}:${minutes}:${seconds}`
-      } else {
-        return `${datePart} ${hours}:${minutes}`
+        if (isEmptyArray || isEmptyObject) {
+          return ""; // 空内容直接忽略
+        }
+
+        if (Array.isArray(parsed)) {
+          const id = `calendar-chart-${messagesIndex}-${matchIndex++}`;
+          calendarData.push({
+            data: parsed,
+            id,
+            messageIndex: messagesIndex,
+          });
+
+          // 计算图表高度
+          const seriesCount = parsed.length;
+          let height = 300;
+          if (seriesCount === 2) {
+            height = 400;
+          } else if (seriesCount > 2) {
+            height = seriesCount * 160;
+          }
+
+          return `<div id="${id}" style="width: 100%; height: ${height}px;"></div>`;
+        }
+      } catch (e) {
+        console.error("JSON 解析失败:", e);
       }
-    } else {
-      return datePart
-    }
-  } else {
-    if (includeHours) {
-      const hours = String(beijingDate.getHours()).padStart(2, '0')
-      const minutes = String(beijingDate.getMinutes()).padStart(2, '0')
-      if (includeSeconds) {
-        const seconds = String(beijingDate.getSeconds()).padStart(2, '0')
-        return `${hours}:${minutes}:${seconds}`
-      } else {
-        return `${hours}:${minutes}`
-      }
-    } else {
-      return ''
-    }
-  }
-}
-export function transformWaterLevel(level: any) {
-  let temp = 'Ⅰ类'
-  switch (level) {
-    case '1':
-    case 1:
-      temp = 'Ⅰ类'
-      break
-    case '2':
-    case 2:
-      temp = 'Ⅱ类'
-      break
-    case '3':
-    case 3:
-      temp = 'Ⅲ类'
-      break
-    case '4':
-    case 4:
-      temp = 'Ⅳ类'
-      break
-    case '5':
-    case 5:
-      temp = 'Ⅴ类'
-      break
-    case '6':
-    case 6:
-      temp = '劣Ⅴ类'
-      break
-    default:
-      temp = ''
-  }
-  return temp
-}
+      return ""; // 出错时移除标签内容
+    })
+    .trim();
 
-export function convertRiverData_paths(river: any) {
-  let riverBaseWidth = 2
-  let pathArr: any = []
-  river.map((rs: any, i: any) => {
-    let riverMC = rs.attributes.MC
-    rs.attributes.HLKD =
-      riverMC == '嘉陵江' || riverMC == '乌江'
-        ? riverBaseWidth * 1.5
-        : riverMC == '长江'
-          ? riverBaseWidth * 2
-          : riverBaseWidth
-    if (typeof rs.geometry.paths[0][0] == 'object') {
-      rs.geometry.paths.map((r: any) => {
-        pathArr.push(getLine(r, rs))
-      })
-    } else {
-      pathArr.push(getLine(rs.geometry.paths, rs))
+  return { calendarData, cleanedText };
+}
+export function mergeCalendarData(calendarData: any[]): any[] {
+  const yearMap = new Map<string, any[]>();
+
+  for (const group of calendarData) {
+    for (const item of group.data || []) {
+      const year = item.name.substring(0, 4);
+      if (!yearMap.has(year)) {
+        yearMap.set(year, []);
+      }
+      yearMap.get(year)?.push(item);
     }
-    function getLine(code: any, rs: any) {
-      return {
-        coords: code,
+  }
+
+  const result: any[] = [];
+  let index = 0;
+  for (const [year, data] of yearMap.entries()) {
+    result.push({
+      id: `calendar-${year}`,
+      messageIndex: calendarData[0]?.messageIndex ?? 0,
+      data,
+    });
+    index++;
+  }
+
+  return result;
+}
+export function buildCalendarAndSeries(indexGroup: any[]) {
+  const calendar = [];
+  const series = [];
+  for (let i = 0; i < indexGroup.length; i++) {
+    const group = indexGroup[i];
+    const dataArray = group.data;
+
+    if (!Array.isArray(dataArray) || dataArray.length === 0) continue;
+
+    // 默认使用第一个项的 name 字段确定年份
+    const year = dataArray[0].name.substring(0, 4);
+
+    calendar.push({
+      range: year,
+      cellSize: [15, 15],
+      left: 70,
+      right: 30,
+      top: 100 + 140 * i,
+      yearLabel: {
+        show: true,
+        formatter: year,
+        textStyle: { color: "#fff", fontSize: 14 },
+        margin: 30,
+      },
+      monthLabel: {
+        nameMap: "cn",
+        fontSize: 10,
+        margin: 5,
+        textStyle: { color: "#fff" },
+      },
+      dayLabel: {
+        firstDay: 1,
+        nameMap: ["日", "一", "二", "三", "四", "五", "六"],
+        fontSize: 10,
+        margin: 5,
+        textStyle: { color: "#fff" },
+      },
+      itemStyle: {
+        borderColor: "#ccc",
+        borderWidth: 1,
+      },
+      splitLine: {
+        show: true,
         lineStyle: {
-          width: rs.attributes.HLKD + 1 // 河流宽度
+          color: "#000000",
+          width: 1,
+          type: "solid",
         },
-        effect: {
-          symbolSize: rs.attributes.HLKD // < 3 ? 2 : rs.attributes.HLKD, // 河流宽度
+      },
+    });
+    series.push({
+      type: "heatmap",
+      coordinateSystem: "calendar",
+      calendarIndex: i,
+      // data: dataArray.map((d: any) => [d.name, d.value]), // ? 保持这种格式
+      data: dataArray[0].value,
+      label: {
+        show: true,
+        formatter: (params: any) => {
+          if (params.value && params.value[0]) {
+            const date = new Date(params.value[0]);
+            return date.getDate().toString();
+          }
+          return "";
         },
-        name: rs.attributes.MC
+        fontSize: 8,
+        color: "#333333",
+      },
+      tooltip: {
+        formatter: (params: any) => {
+          if (params.value && params.value.length === 2) {
+            return `${params.value[0]}<br/>水质：${
+              categoryMap[params.value[1]]
+            }`;
+          }
+          return "";
+        },
+      },
+    });
+  }
+  return { calendar, series };
+}
+export function getOption(markdownText: any, messagesIndex: any) {
+  const { calendarData, cleanedText } = extractDayCalendarAndCleanText(
+    markdownText,
+    messagesIndex
+  );
+
+  // 合并 calendarData
+  const mergedIndexGroup = mergeCalendarData(calendarData);
+
+  // 生成 calendar 和 series
+  const { calendar, series } = buildCalendarAndSeries(mergedIndexGroup);
+
+  const option = {
+    tooltip: { position: "top" },
+    visualMap: {
+      type: "piecewise",
+      orient: "horizontal",
+      left: "center",
+      top: 50,
+      itemWidth: 15,
+      itemHeight: 15,
+      itemGap: 10,
+      textStyle: { fontSize: 12, color: "#fff" },
+      pieces: [
+        { value: 1, label: "I类", color: colors[0] },
+        { value: 2, label: "II类", color: colors[1] },
+        { value: 3, label: "III类", color: colors[2] },
+        { value: 4, label: "IV类", color: colors[3] },
+        { value: 5, label: "V类", color: colors[4] },
+        { value: 6, label: "劣V类", color: colors[5] },
+      ],
+      show: true,
+    },
+    toolbox: {
+      show: true,
+      top: 20,
+      right: 20,
+      iconStyle: {
+        color: '#ffffff',      // 默认状态下图标颜色（改成白色）
+        borderColor: '#ffffff' // 图标边框颜色（可选）
+      },
+      emphasis: {
+        iconStyle: {
+          color: '#ffff66'      // 鼠标悬停时变成浅黄色，也可用 '#fff'
+        }
+      },
+      feature: {
+        saveAsImage: {
+          show: true,
+          type: 'png',
+          name: 'chart-image',
+          title: '保存为图片',
+          backgroundColor: '#005aaa' // 保证导出图像背景也是蓝色
+        }
       }
+    },
+    calendar,
+    series,
+  };
+  return { calendarData, cleanedText, option };
+}
+/**
+ * 渲染日历图表
+ * @param {Array} calendarData - 含有 id 的日历图数据数组
+ */
+export function renderCalendarCharts(calendarData: any[]) {
+  const chatStore = useChatStore();
+  calendarData.forEach((item) => {
+    const dom = document.getElementById(item.id);
+    if (!dom) {
+      console.warn(`未找到 DOM 元素: ${item.id}`);
+      return;
     }
-  })
-  return pathArr
+
+    const message = chatStore.messages[item.messageIndex];
+    if (!message || !message.option) {
+      console.warn(
+        `未找到对应的 message 或 option: index=${item.messageIndex}`
+      );
+      return;
+    }
+    const myChart = echarts.init(dom);
+    myChart.setOption(message.option); // 使用对应消息的 option
+    window.addEventListener("resize", () => myChart.resize());
+  });
 }

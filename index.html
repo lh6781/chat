@@ -2,10 +2,51 @@
 <html lang="">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" href="/favicon.ico" />
+    <link rel="icon" href="./src/assets/chat/jmdh.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>渝小测</title>
-    <script src="/marked1.min.js"></script>
+    <title>邯郸市生态环境知识助手</title>
+    <!-- <script src="/marked.min.js"></script> -->
+    <!-- <script src="/tailwindcss.js"></script> -->
+    <script src="./tex-chtml.js"></script>
+    <!-- <link rel="stylesheet" href="./src/assets/all.min.css" /> -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
+    />
+    <!-- <script src="./mermaid.min.js"></script> -->
+    <script>
+      MathJax = {
+        tex: {
+          inlineMath: [
+            ["$", "$"],
+            ["\\(", "\\)"],
+          ],
+          displayMath: [
+            ["$$", "$$"],
+            ["\\[", "\\]"],
+          ],
+          processEnvironments: true,
+          processEscapes: true,
+        },
+        options: {
+          skipHtmlTags: [
+            "script",
+            "noscript",
+            "style",
+            "textarea",
+            "pre",
+            "code",
+          ],
+          processHtmlClass: "tex2jax_process",
+        },
+        startup: {
+          pageReady() {
+            return MathJax.startup.defaultPageReady();
+          },
+        },
+      };
+    </script>
+    <script id="MathJax-script" async src="./tex-chtml.js"></script>
     <style>
       html,
       body,

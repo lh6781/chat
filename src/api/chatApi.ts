@@ -9,18 +9,28 @@ import axios, {
 import { ElMessage, ElMessageBox, ElNotification } from "element-plus";
 // 允许任何格式的 API 响应
 interface ApiResponse extends Record<string, any> {}
-// app-mObcbTWR9Iq6OdHIa2hUXlH1 监测问题智答
-// app-XsTIdG1UEb0EQXsXqHgATvki 智查
-// app-Lz8sjWN8vjBNZw9hgokPg9vl 分析报告智成
-// app-pbVFhohxfQlcPjVyrt0PSIMU 智考
-export let token = "app-XsTIdG1UEb0EQXsXqHgATvki";
+// 知识问答 app-yoL3dd2we7uuymUhSMJJL3t1
+// AI写作 app-yoL3dd2we7uuymUhSMJJL3t1
+// 智查 app-vuJEWluzaYyGvFwL7RyeoxxL
+// export let baseURL = "http://172.31.97.35:5666/v1"; //正式服
+// const { protocol, hostname } = window.location;
+
+// export let baseURL =
+//   hostname === "localhost" || hostname === "127.0.0.1"
+//     ? "http://172.31.97.35" // 本地开发指定地址
+//     : window.location.origin; // 正式服使用当前访问地址
+
+// console.log("baseURL", baseURL);
+
+export let token = "app-yoL3dd2we7uuymUhSMJJL3t1";
 export const setBaseURL = (param: string) => {
   token = param;
 };
 export let isRelogin = { show: false }; // 标志变量
+
 // 创建 Axios 实例
 const api: AxiosInstance = axios.create({
-  baseURL: "http://10.119.249.226/v1",
+  baseURL: getApiBase(5666),
   // timeout: 10000,
   headers: {
     "Content-Type": "application/json", // 默认 Content-Type
@@ -30,8 +40,6 @@ const api: AxiosInstance = axios.create({
 // 请求拦截器
 api.interceptors.request.use(
   (config: any) => {
-    // const token = localStorage.getItem("token");
-    // const token = "app-XsTIdG1UEb0EQXsXqHgATvki";
     if (token) {
       config.headers = {
         ...config.headers,
@@ -47,7 +55,7 @@ api.interceptors.request.use(
     if (userToken === undefined || userToken === "undefined") {
       localStorage.clear();
       removeToken();
-      removeToken('userInfo');
+      removeToken("userInfo");
     }
     if (userToken) {
       // config.headers["Authorization"] = "Bearer " + token;
@@ -115,6 +123,17 @@ api.interceptors.response.use(
     return Promise.reject(error);
   }
 );
+export function getApiBase(port: number): string {
+  const { protocol, hostname } = window.location;
+  console.log(`${protocol}//${hostname}:${port}`);
+  // 本地开发时，强制使用特定 IP
+  if (hostname === "localhost" || hostname === "127.0.0.1") {
+    return `http://172.31.97.35:${port}`;
+  }
+
+  // 正式环境使用当前主机名 + 指定端口
+  return `${protocol}//${hostname}:${port}`;
+}
 
 // 通用请求方法（支持自定义 Content-Type）
 export const get = <T = any>(
@@ -136,7 +155,7 @@ export const renameConversation = (
   name = "",
   autoGenerate = true
 ) => {
-  return post(`/conversations/${conversationId}/name`, {
+  return post(`/v1/conversations/${conversationId}/name`, {
     name,
     auto_generate: autoGenerate,
     user,
@@ -146,7 +165,7 @@ export const renameConversation = (
 // 获取会话列表
 export const fetchConversations = async (user: string) => {
   try {
-    const response = await api.get(`/conversations?user=${user}`);
+    const response = await api.get(`/v1/conversations?user=${user}`);
     return response.data;
   } catch (error) {
     console.error("Error fetching conversations:", error);
@@ -158,7 +177,7 @@ export const fetchConversations = async (user: string) => {
 export const messages = async (id: any, user: any) => {
   try {
     const response = await api.get(
-      `/messages?conversation_id=${id}&user=${user}`
+      `/v1/messages?conversation_id=${id}&user=${user}`
     );
     return response.data;
   } catch (error) {
@@ -174,7 +193,7 @@ export const feedbacks = (
   user = "admin",
   content = ""
 ) => {
-  return post(`/messages/${messageId}/feedbacks`, {
+  return post(`/v1/messages/${messageId}/feedbacks`, {
     rating,
     user,
     content,
@@ -191,6 +210,11 @@ export const texToAudio = (message_id: any, user: any, text = "") => {
     }
     // { "Content-Type": "audio/wav" }
   );
+};
+
+// 停止响应
+export const stop = (task_id: any, user: any) => {
+  return post(`/v1/chat-messages/${task_id}/stop`, { user });
 };
 
 export default api;
