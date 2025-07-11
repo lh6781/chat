@@ -1,44 +1,14 @@
 <template>
   <div class="sidebar" ref="sidebarContainer">
-    <div class="sidebar-header">
-      <el-dropdown>
-        <div
-          style="
-            display: flex;
-            align-items: center;
-            color: #fff;
-            cursor: pointer;
-          "
-        >
-          <div class="tx">
-            <img src="@/assets/chat/mrtx.png" alt="" />
-          </div>
-          <div class="user-name">
-            <span>{{ username }}</span>
-          </div>
-          <div class="head-select">
-            <el-icon class="icon"><ArrowDownBold /></el-icon>
-          </div>
-        </div>
-        <template #dropdown>
-          <el-dropdown-menu>
-            <el-dropdown-item
-              @click="alterPassword"
-              style="background-color: rgba(13, 65, 112, 1); color: #fff"
-              >修改密码</el-dropdown-item
-            >
-            <el-dropdown-item
-              @click="handleLogout"
-              style="background-color: rgba(13, 65, 112, 1); color: #fff"
-              >退出登录</el-dropdown-item
-            >
-          </el-dropdown-menu>
-        </template>
-      </el-dropdown>
-    </div>
     <div class="sidebar-center" ref="sidebarCenter">
       <div class="new-chat" @click="newChat">
-        <span>+新对话</span>
+        <div class="jh">
+          <el-icon><Plus /></el-icon>
+        </div>
+
+        <div class="new-t">
+          <span>新对话</span>
+        </div>
       </div>
       <ul>
         <li
@@ -54,6 +24,9 @@
             <div class="jc-text">
               <span>{{ item.label }}</span>
             </div>
+            <div class="more" v-if="index == 3">
+              <el-icon><ArrowDown /></el-icon>
+            </div>
           </div>
         </li>
       </ul>
@@ -62,14 +35,14 @@
       <div class="history">
         <div class="history-left">
           <div class="history-img">
-            <img src="@/assets/chat/zk.png" alt="" />
+            <img src="@/assets/yxsc/dialogue_history.png" alt="" />
           </div>
           <div class="font">历史对话</div>
         </div>
 
         <div class="his-icon">
           <img v-if="isFold" src="@/assets/chat/xia.png" alt="" />
-          <img v-else src="@/assets/chat/shang.png" alt="" />
+          <el-icon v-else><ArrowDown /></el-icon>
         </div>
       </div>
 
@@ -92,21 +65,19 @@
 <script setup lang="ts">
 import { onBeforeRouteUpdate, useRoute, useRouter } from "vue-router";
 import { onMounted, ref, watch } from "vue";
-import { useChatStore, useUserStore } from "@/stores/chat";
+import { useChatStore, useLayoutStore, useUserStore } from "@/stores/chat";
 import {
   fetchConversations,
   getApiBase,
   messages,
   setBaseURL,
 } from "@/api/chatApi";
-import zd from "../assets/chat/zd.png";
-import zk from "../assets/chat/zk.png";
-import zc from "../assets/chat/zc.png";
-import zp from "../assets/chat/zp.png";
-import fxzc from "../assets/chat/fxzc.png";
+import zd from "../assets/yxsc/knowledge.png";
+import zk from "../assets/yxsc/pen.png";
+import zc from "../assets/yxsc/air.png";
+import more from "../assets/yxsc/more.png";
 import { removeToken } from "@/utils/auth";
 import { ElMessage } from "element-plus";
-import marked from "@/utils/marked";
 import {
   extractAndFormatNodes,
   renderAllMessages,
@@ -130,11 +101,12 @@ onMounted(() => {
 const route = useRoute();
 const chatStore = useChatStore();
 const router = useRouter();
-const menus = [{ name: "AI 监测聊天", path: "/chat" }];
+const layoutStore = useLayoutStore();
 const jcList = ref([
   { img: zd, label: "知识问答" },
   { img: zk, label: "帮我写作" },
   { img: zc, label: "环境质量" },
+  { img: more, label: "更多" },
 ]);
 const isFold: any = ref(false);
 const selectedIndex: any = ref(2);
@@ -152,10 +124,10 @@ const calculateMaxHeight = () => {
   if (!sidebarContainer.value || !sidebarCenter.value) return;
 
   const totalHeight = sidebarContainer.value.clientHeight;
-  const headerHeight =
-    document.querySelector(".sidebar-header")?.clientHeight || 0;
+  const headerHeight = layoutStore.targetHeight || 0;
   const centerHeight = sidebarCenter.value.clientHeight;
-  const bottomPadding = 65; // 底部内边距值（根据实际样式调整）
+  const bottomPadding = 29+41; // 底部内边距值（根据实际样式调整）
+  console.log(totalHeight, headerHeight, centerHeight,bottomPadding);
 
   // 计算：总高度 - 头部高度 - 中间高度 - 底部内边距
   historyListMaxHeight.value =
@@ -374,87 +346,91 @@ watch(
     // 比如根据 query 或 param 判断是不是 index 页面
   }
 );
+watch(
+  () => chatStore.historyList,
+  (newVal, oldVal) => {
+    calculateMaxHeight();
+  }
+);
 </script>
 <style lang="scss" scoped>
 .sidebar {
   color: white;
-  width: 3.77rem;
+  width: 352px;
   display: flex;
   flex-direction: column;
-  background: url("@/assets/chat/silder-dk.png") no-repeat;
-  background-size: 100% 100%;
-  // margin: .12rem 0rem 0rem .12rem;
-  .sidebar-header {
-    background: url("@/assets/chat/dkx.png");
-    background-repeat: no-repeat;
-    background-position: bottom center; /* 让图片在底部居中 */
-    background-size: contain; /* 让图片适应 div 的宽度 */
-    display: flex;
-    align-items: center;
-    padding: 0.2rem 0rem 0rem 0.36rem;
-    font-weight: 500;
-    font-size: 0.2rem;
-    color: #ffffff;
-    text-shadow: 0rem 0.02rem 0.06rem #2977d4;
-    .tx {
-      img {
-        width: 0.29rem;
-        height: 0.41rem;
-      }
-    }
-    .user-name {
-      margin-left: 0.09rem;
-      font-size: 0.2rem;
-    }
-  }
+  padding: 0 29px;
+  border-top: 1px solid #d4d4d4;
+  padding-top: 39px;
   .sidebar-center {
-    padding: 0 0.4rem 0 0.42rem;
-    border-bottom: 0.01rem solid rgba(24, 105, 168, 0.52);
-    padding-bottom: 0.6rem;
+    padding-bottom: 50px;
+    border-bottom: 1px solid #d4d4d4;
     .new-chat {
       display: flex;
-      justify-content: center;
-      padding: 0.08rem 0;
-      background: #28a1fe;
-      border-radius: 0.1rem 0.1rem 0.1rem 0.1rem;
-      margin-top: 0.46rem;
-      margin-bottom: 0.46rem;
+      align-items: center;
       cursor: pointer;
-      font-size: 0.16rem;
+      width: 294px;
+      height: 56px;
+      background: #e5ebf7;
+      border-radius: 15px 15px 15px 15px;
+      border: 1px solid #c2d6f8;
+      color: #3f80fe;
+      padding-left: 20px;
+      .jh {
+        margin-right: 20px;
+        font-size: 22px;
+      }
+      .new-t {
+        font-size: 22px;
+      }
     }
     ul {
+      font-family: SourceHanSansCN, SourceHanSansCN;
+      font-weight: 500;
+      font-size: 22px;
+      color: #333333;
       li {
-        padding: 0.08rem 0rem 0.08rem 0.12rem;
-        background: #0d4170;
-        border-radius: 0.1rem;
-        margin-top: 0.16rem;
+        margin-top: 45px;
         cursor: pointer;
+        border-radius: 10px;
         &:hover {
-          background: #28a1fe;
+          // background: #28a1fe;
+        }
+        &:nth-child(1) {
+          margin-top: 49px;
         }
 
         .jc {
           display: flex;
-
+          align-items: center;
           .jc-img {
             margin-top: 0.02rem;
             img {
-              width: 0.14rem;
-              height: 0.17rem;
+              width: 20px;
+              height: 20px;
             }
           }
 
           .jc-text {
-            margin-left: 0.04rem;
+            margin-left: 20px;
             font-size: 0.16rem;
+            span {
+              font-weight: 600;
+            }
+          }
+          .more {
+            margin-left: auto;
           }
         }
       }
     }
   }
   .sidebar-bottom {
-    padding: 0.35rem 0.4rem 0 0.42rem;
-    // height: 5.51rem;
+    padding-top: 41px;
+    font-family: SourceHanSansCN, SourceHanSansCN;
+    font-weight: 500;
+    font-size: 22px;
+    color: #333333;
     .history {
       display: flex;
       justify-content: space-between;
@@ -468,24 +444,25 @@ watch(
           }
         }
         .font {
-          margin-left: 0.06rem;
+          margin-left: 19px;
           font-weight: 500;
-          font-size: 0.18rem;
+          font-size: 22px;
         }
       }
     }
     ul {
-      // max-height: 3rem;
       overflow-y: auto;
-      // min-height: 4.8rem;
-      // height: 4.69rem;
       font-size: 0.16rem;
+      font-family: SourceHanSansCN, SourceHanSansCN;
+      font-weight: 500;
+      font-size: 18px;
+      color: #666666;
       li {
         padding: 0.08rem 0 0.08rem 0.2rem;
         margin-top: 0.11rem;
         cursor: pointer;
         &:hover {
-          background: #28a1fe;
+          background: #0000000f !important;
         }
       }
     }
@@ -510,7 +487,7 @@ watch(
   width: 100%;
 }
 .selected {
-  background: #28a1fe !important;
+  background: #0000000f !important;
 }
 .el-tooltip__trigger:focus {
   outline: none;

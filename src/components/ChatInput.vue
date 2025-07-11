@@ -120,17 +120,7 @@
       :contenteditable="templateData.length ? false : true"
     ></div>
     <div class="tool-box">
-      <el-tooltip
-        placement="top"
-        :append-to-body="true"
-        :visible-arrow="true"
-        effect="dark"
-        v-if="chatStore.selectedSideIndex !== 2"
-      >
-        <template #content>
-          <span> {{ isSelected ? "关闭联网搜索" : "打开联网搜索" }} </span>
-        </template>
-        <!-- active-text="知识库" -->
+      <div v-if="chatStore.selectedSideIndex !== 2">
         <div
           class="ds-button"
           :class="{ selected: isSelected }"
@@ -158,31 +148,22 @@
               stroke-width="1.8"
             />
           </svg>
-          <span style="font-size: 12px">联网搜索</span>
+          <span style="font-size: 12px; margin-left: 8px">联网搜索</span>
         </div>
-      </el-tooltip>
+      </div>
       <div v-if="chatStore.selectedSideIndex !== 2">
-        <el-tooltip
-          placement="top"
-          :append-to-body="true"
-          :visible-arrow="true"
-          effect="dark"
+        <div
+          class="ds-button"
+          :class="{ selectedMx: mxValue }"
+          role="button"
+          tabindex="0"
+          @click="mxChange"
         >
-          <template #content>
-            <span>
-              <strong>打开</strong> 使用大模型，
-              <strong>关闭</strong> 使用非大模型
-            </span>
-          </template>
-          <!-- active-text="知识库" -->
-          <el-switch
-            v-model="mxValue"
-            size="small"
-            @change="mxChange"
-            active-text="是否直接回复"
-            :class="mxValue ? 'mx-on' : 'mx-off'"
-          />
-        </el-tooltip>
+          <div style="width: 19px; height: 19px">
+            <img :src="mxValue ? answerHover : answer" alt="" />
+          </div>
+          <div style="font-size: 12px; margin-left: 8px">直接回答</div>
+        </div>
       </div>
       <el-tooltip
         :content="'附件'"
@@ -216,7 +197,7 @@
           :headers="{ Authorization: `Bearer ${token}` }"
         >
           <template #trigger>
-            <div class="lj size"></div>
+            <div class="lj size" style="margin-left: 25px"></div>
           </template>
         </el-upload>
       </el-tooltip>
@@ -255,6 +236,7 @@
           class="send size"
           @click="sendMessage"
           :class="[chatStore.isLoading ? 'tz' : '']"
+          style="margin-left: 25px"
         ></div>
       </el-tooltip>
     </div>
@@ -297,7 +279,10 @@ import {
   renderContent,
 } from "@/utils/gongshi";
 import { getOption, renderCalendarCharts } from "@/utils/functionUtils";
-import { use } from "echarts";
+
+import answer from "@/assets/yxsc/answer.png";
+import answerHover from "@/assets/yxsc/answer_hover.png";
+
 const chatMainEdit = inject("chat-main-edit", "");
 const userStore = useUserStore();
 
@@ -1239,7 +1224,9 @@ const parseMessageContent = (content: any) => {
     })
     .filter((part: any) => part.content?.trim());
 };
-const mxChange = () => {};
+const mxChange = () => {
+  mxValue.value = !mxValue.value;
+};
 function handlePaste(e: ClipboardEvent) {
   e.preventDefault();
   const text = e.clipboardData?.getData("text/plain");
@@ -1254,14 +1241,12 @@ function toggle() {
 <style lang="scss" scoped>
 .chat-main {
   position: absolute;
-  // bottom: 0.15rem;
-  bottom: 0%;
+  bottom: 3%;
   width: 13.3rem;
   height: 1.27rem;
-  background: url("@/assets/chat/dhdk.png") no-repeat center center;
   background-size: cover;
-  // margin-left: 1.03rem;
-
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: 40px 40px 40px 40px;
   .chat-input {
     display: flex;
     align-items: center;
@@ -1290,21 +1275,26 @@ function toggle() {
         min-height: 0.36rem;
         max-height: 1rem;
         overflow-y: auto;
-        color: white; // 让文字清晰可见
+        font-family: SourceHanSansCN, SourceHanSansCN;
       }
     }
   }
   .tool-box {
     position: absolute;
     right: 0.3rem;
-    bottom: 0.05rem;
+    bottom: 10px;
     display: flex;
     gap: 0.08rem;
+    font-family: SourceHanSansCN, SourceHanSansCN;
+    font-weight: 500;
+    font-size: 16px;
+    color: #666666;
+    align-items: center;
     .lj {
-      background-image: url("@/assets/chat/lj-mr.png");
+      background-image: url("@/assets/yxsc/file.png");
       margin-top: 3px;
       &:hover {
-        background-image: url("@/assets/chat/lj-xz.png");
+        background-image: url("@/assets/yxsc/file_hover.png");
       }
     }
     .tp {
@@ -1326,12 +1316,12 @@ function toggle() {
       }
     }
     .send {
-      width: 22px !important;
-      height: 22px !important;
-      background-image: url("@/assets/chat/fs-mr.png");
+      width: 42px !important;
+      height: 42px !important;
+      background-image: url("@/assets/yxsc/send.png");
       background-repeat: no-repeat;
       &:hover {
-        background-image: url("@/assets/chat/fs-xz.png");
+        background-image: url("@/assets/yxsc/send_hover.png");
       }
       margin-top: 3px;
     }
@@ -1341,8 +1331,8 @@ function toggle() {
     .size {
       // width: .22rem;
       // height: .22rem;
-      width: 22px;
-      height: 22px;
+      width: 20px;
+      height: 26px;
       cursor: pointer;
     }
   }
@@ -1369,16 +1359,9 @@ function toggle() {
   }
 }
 .chat-csh {
-  // width: 11.24rem;
-  // height: 2.25rem;
-  // bottom: 4.35rem;
   width: 11.24rem;
   height: 1.37rem;
-  // bottom: 5.15rem;
-  // bottom: 515px;
-  bottom: 55% !important;
-  background: url("@/assets/chat/dhdk2.png") no-repeat center center;
-  background-size: 11.24rem 1.37rem;
+  bottom: 23% !important;
 }
 .input-box-csh {
   max-height: 1rem !important;
@@ -1393,7 +1376,6 @@ function toggle() {
     min-height: 1rem !important;
     max-height: 1rem !important;
     overflow-y: auto;
-    color: white; // 让文字清晰可见
   }
 }
 .input-tip {
@@ -1486,29 +1468,30 @@ function toggle() {
     outline: none; // 去掉输入时的蓝边
   }
 }
-$bg-color: rgb(2, 24, 48);
+$bg-color: #3259ce;
 $hover-color: rgb(3, 32, 64);
 $selected-text-color: $bg-color;
-$selected-bg-color: #ffffff;
+$selected-bg-color: #cfdfff;
 $selected-hover-color: #f2f4f6;
 
 .ds-button {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 4px 8px;
-  color: #fff;
-  border-radius: 6px;
-  font-size: 14px;
+  padding: 7px 10px;
   border-radius: 50px;
+  border: 1px solid #e5e5e5;
+  font-family: SourceHanSansCN, SourceHanSansCN;
+  font-weight: 500;
+  font-size: 16px;
+  color: #666666;
   cursor: pointer;
   transition: background-color 0.3s ease, opacity 0.3s ease;
   user-select: none;
-  border: 1px solid #1869a8;
+  background-color: #fff;
 
   &:hover {
-    background-color: $hover-color;
-    opacity: 0.9;
+    // background-color: $hover-color;
+    opacity: 0.7;
   }
 
   svg {
@@ -1516,12 +1499,21 @@ $selected-hover-color: #f2f4f6;
   }
 
   &.selected {
-    background-color: $selected-bg-color;
+    background-color: $selected-bg-color !important;
     color: $selected-text-color;
     border: 1px solid $bg-color;
 
     &:hover {
-      background-color: $selected-hover-color;
+      // background-color: $selected-hover-color;
+    }
+  }
+  &.selectedMx {
+    background-color: $selected-bg-color !important;
+    color: $selected-text-color;
+    border: 1px solid $bg-color;
+
+    &:hover {
+      // background-color: $selected-hover-color;
     }
   }
 }

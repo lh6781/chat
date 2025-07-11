@@ -1,5 +1,5 @@
 <template>
-  <div class="header">
+  <div class="header" ref="headerRef">
     <div class="header-left">
       <div class="h-icon">
         <img src="@/assets/yxsc/logo.png" alt="" />
@@ -11,19 +11,12 @@
         <img src="@/assets/yxsc/message.png" alt="" />
       </div>
       <el-dropdown>
-        <div
-          style="
-            display: flex;
-            align-items: center;
-            color: #fff;
-            cursor: pointer;
-          "
-        >
+        <div style="display: flex; align-items: center; cursor: pointer">
           <div class="tx">
             <img src="@/assets/chat/mrtx.png" alt="" />
           </div>
           <div class="user-name">
-            <span>测试</span>
+            <span style="font-weight: 600">测试</span>
           </div>
           <div class="head-select">
             <el-icon class="icon"><ArrowDownBold /></el-icon>
@@ -32,12 +25,12 @@
         <template #dropdown>
           <el-dropdown-menu>
             <el-dropdown-item
-              @click=""
+              @click="alterPassword"
               style="background-color: rgba(13, 65, 112, 1); color: #fff"
               >修改密码</el-dropdown-item
             >
             <el-dropdown-item
-              @click=""
+              @click="handleLogout"
               style="background-color: rgba(13, 65, 112, 1); color: #fff"
               >退出登录</el-dropdown-item
             >
@@ -49,12 +42,46 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive } from "vue";
+import { ref, reactive, onMounted, nextTick } from "vue";
+import { removeToken } from "@/utils/auth";
+import { useChatStore, useLayoutStore, useUserStore } from "@/stores/chat";
+import { ElMessage } from "element-plus";
+import { useRouter } from "vue-router";
+
+const chatStore = useChatStore();
+const router = useRouter();
+const userStore = useUserStore();
+const headerRef = ref<HTMLElement | null>(null);
+const layoutStore = useLayoutStore();
+
+onMounted(() => {
+  nextTick(() => {
+    if (headerRef.value) {
+      const height = headerRef.value.offsetHeight;
+      console.log("height", height);
+      layoutStore.setTargetHeight(height);
+    }
+  });
+});
+const handleLogout = () => {
+  removeToken();
+  removeToken("userInfo");
+  chatStore.selectedSideIndex = 0;
+  ElMessage.success("退出成功");
+  router.push("/login");
+  chatStore.showMentionBox = false;
+};
+
+const alterPassword = () => {
+  userStore.isAlter = true;
+  router.push("/login");
+};
 </script>
 <style scoped lang="scss">
 .header {
   display: flex;
   justify-content: space-between;
+  padding: 0 25px;
   .header-left {
     display: flex;
     align-items: center;
@@ -78,18 +105,46 @@ import { ref, reactive } from "vue";
   }
   .header-right {
     display: flex;
+    color: #000;
     .lingdang {
+      display: flex;
+      align-items: center;
+      margin-right: 26px;
       img {
         width: 31px;
         height: 35px;
       }
     }
     .tx {
+      margin-right: 14px;
       img {
-        width: 45px;
-        height: 45px;
+        width: 29px;
+        height: 41px;
       }
     }
+    .user-name {
+      font-size: 18px;
+    }
+    .head-select {
+      margin-left: 8px;
+    }
   }
+}
+</style>
+<style>
+.el-dropdown-menu {
+  padding: 0rem !important;
+}
+
+.el-dropdown__popper.el-popper[data-popper-placement^="bottom"]
+  .el-popper__arrow:before {
+  background: rgba(13, 65, 112, 1) !important;
+}
+.el-popper.is-light,
+.el-popper.is-light > .el-popper__arrow:before {
+  border: none !important;
+}
+.el-tooltip__trigger:focus {
+  outline: none;
 }
 </style>

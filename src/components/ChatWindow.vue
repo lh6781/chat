@@ -1,6 +1,9 @@
 <template>
   <div class="chat-window" :class="chatWindowEdit">
-    <div class="bkg" :class="chatTopEdit"></div>
+    <div class="welcome" v-if="!chatStore.messages.length">
+      <div>你好，欢迎使用</div>
+      <div>邯郸市生态环境局知识助手</div>
+    </div>
     <div
       class="main-container1 markhtml"
       ref="container"
@@ -175,7 +178,6 @@
               </template>
             </div>
           </div>
-          <!-- <div v-else v-html="marked.parse(msg.text)" @click="handleDocxClick" ref="output"></div> -->
           <div v-else ref="output" @click="handleDocxClick"></div>
         </div>
 
@@ -201,7 +203,9 @@
             :visible-arrow="true"
           >
             <div class="tool-main" @click="copyResponse(msg.text)">
-              <div class="fz size"></div>
+              <div class="">
+                <el-icon><CopyDocument /></el-icon>
+              </div>
               <div class="fz12">复制</div>
             </div>
           </el-tooltip>
@@ -213,7 +217,9 @@
             :visible-arrow="true"
           >
             <div class="tool-main" @click="tryAgain(msg)">
-              <div class="cs size"></div>
+              <div class="">
+                <el-icon><Refresh /></el-icon>
+              </div>
               <div class="fz12">重试</div>
             </div>
           </el-tooltip>
@@ -224,88 +230,15 @@
             :visible-arrow="true"
           >
             <div class="tool-main" @click="showFk(msg)">
-              <div class="cp size"></div>
+              <div class="">
+                <el-icon><InfoFilled /></el-icon>
+              </div>
               <div class="fz12">反馈</div>
             </div>
           </el-tooltip>
         </div>
       </div>
     </div>
-    <!-- <div
-      class="wt-tip"
-      v-if="
-        !chatStore.messages.length &&
-        chatStore.selectedSideIndex == 2 &&
-        route.path !== '/editor'
-      "
-    >
-      <ul>
-        <li
-          v-for="(item, index) in zcList"
-          @click="handleZcClick(index, item)"
-          :class="[
-            chatStore.selectedXl == item.title ? 'selected' : '',
-            index == 1 ? 'disabled' : '',
-          ]"
-        >
-          <div style="display: flex">
-            <div class="zc-icon">
-              <img :src="item.img" alt="" />
-            </div>
-            <div class="zc-title">{{ item.title }}</div>
-          </div>
-          <div class="zc-sm">{{ item.sm }}</div>
-        </li>
-      </ul>
-    </div>
-    <div
-      class="wt-tip"
-      v-if="
-        !chatStore.messages.length &&
-        chatStore.selectedSideIndex == 4 &&
-        route.path !== '/editor'
-      "
-    >
-      <ul>
-        <li
-          v-for="(item, index) in czList"
-          @click="handleZcClick(index, item)"
-          :class="[chatStore.selectedXl == item.title ? 'selected' : '']"
-        >
-          <div style="display: flex">
-            <div class="zc-icon">
-              <img :src="item.img" alt="" />
-            </div>
-            <div class="zc-title" v-html="item.title"></div>
-          </div>
-          <div class="zc-sm" v-html="item.sm"></div>
-        </li>
-      </ul>
-    </div>
-    <div
-      class="wt-tip"
-      v-if="
-        !chatStore.messages.length &&
-        chatStore.selectedSideIndex == 0 &&
-        route.path !== '/editor'
-      "
-    >
-      <ul>
-        <li
-          v-for="(item, index) in zdList"
-          @click="handleZcClick(index, item)"
-          :class="[chatStore.selectedXl == item.title ? 'selected' : '']"
-        >
-          <div style="display: flex">
-            <div class="zc-icon">
-              <img :src="item.img" alt="" />
-            </div>
-            <div class="zc-title">{{ item.title }}</div>
-          </div>
-          <div class="zc-sm">{{ item.sm }}</div>
-        </li>
-      </ul>
-    </div> -->
     <FkPop :msg="selectedFkMsg"></FkPop>
   </div>
 </template>
@@ -600,6 +533,7 @@ strong {
   }
   a {
     text-decoration: underline;
+    color: #333;
   }
 }
 </style>
@@ -614,16 +548,16 @@ strong {
   padding: 0 0.9rem;
   position: absolute;
   height: 100%;
-  .jmdh {
-    position: absolute;
-    top: -0.1rem;
-    left: 0.2rem;
-    width: 2.56rem;
-    height: 2.42rem;
-    img {
-      width: 100%;
-      height: 100%;
-    }
+  .welcome {
+    font-family: MiSans, MiSans;
+    font-weight: 600;
+    font-size: 44px;
+    color: #1d1e2a;
+    margin-top: 333px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
   }
   .bkg {
     background: url("@/assets/chat/gx.png");
@@ -657,9 +591,8 @@ strong {
   }
   .main-container1 {
     position: relative;
-    margin-top: 1.37rem;
     // max-height: 6.2rem;
-    max-height: calc(100% - 2.8rem);
+    max-height: calc(100% - 1.8rem);
     overflow-y: auto;
     // width: 100%;
     width: 13.3rem;
@@ -681,6 +614,7 @@ strong {
         .tool-main {
           display: flex;
           cursor: pointer;
+          margin-left: 12px;
         }
         .size {
           width: 0.22rem;
@@ -734,7 +668,7 @@ strong {
           }
         }
         .fz12 {
-          font-size: 0.12rem;
+          font-size: 18px;
           // font-size: 12px;
           cursor: pointer;
           margin-left: 0.04rem;
@@ -742,18 +676,21 @@ strong {
       }
     }
     .bot {
-      background: #005aaa;
-      border-radius: 0rem 0.1rem 0.1rem 0.1rem;
-      padding: 0.34rem 0.1rem 0.15rem 0.22rem;
+      background: rgba(255, 255, 255, 0.7);
+      border-radius: 40px 40px 40px 40px;
+      padding: 40px 55px;
+       color: #333333; font-size: 22px;
     }
 
     .user {
-      background: #0084ff;
-      // max-width: 3rem;
+   background-color: #f4f4f4;
+      border-radius: 40px 40px 40px 40px;
+      font-weight: 500;
+      font-size: 22px;
+      color: #333333;
+      padding: 40px 55px;
       width: fit-content;
       margin-left: auto;
-      border-radius: 0.1rem 0rem 0.1rem 0.1rem;
-      padding: 0.1rem 0.14rem;
       max-width: 12rem;
     }
   }
@@ -871,7 +808,7 @@ strong {
   gap: 0.1rem;
   margin-bottom: 0rem !important;
   a {
-    color: #fff !important;
+    color: #333 !important;
   }
 }
 .file-list .el-icon-document {

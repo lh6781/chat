@@ -8,21 +8,26 @@ import api from "@/utils/api/api";
 import { useRoute, useRouter } from "vue-router";
 import { getToken, setToken } from "@/utils/auth";
 import { ref } from "vue";
-import { useUserStore } from "@/stores/chat";
+import { useLayoutStore, useUserStore } from "@/stores/chat";
 
 const route = useRoute();
 const router = useRouter();
 const userStore = useUserStore();
-const token = getToken('userInfo');
+const token = getToken("userInfo");
 if (!token) {
   router.push("/login");
 }
+const layoutStore = useLayoutStore();
+const headerHeight = layoutStore.targetHeight || 0;
 </script>
 
 <template>
   <div class="chat">
-    <!-- <Header></Header> -->
-    <div class="chat-view">
+    <Header></Header>
+    <div
+      class="chat-view"
+      :style="{ height: `calc(100% - ${layoutStore.targetHeight}px)` }"
+    >
       <Sidebar />
       <div class="chat-container">
         <ChatWindow />
@@ -33,8 +38,6 @@ if (!token) {
 </template>
 <style lang="scss" scoped>
 .chat {
-  background: rgba(2, 24, 48, 100); /* 透明度 50% */
-  padding: 0.12rem 0 0.12rem 0.15rem;
   height: 100%;
   .chat-view {
     display: flex;
@@ -47,7 +50,7 @@ if (!token) {
       flex: 1;
       height: 100%;
       align-items: center;
-      background: url("@/assets/chat/bgt.png") center no-repeat;
+      background: url("@/assets/yxsc/dialogue_background.png") center no-repeat;
       background-size: 100%;
       background-size: auto;
       background-repeat: no-repeat;

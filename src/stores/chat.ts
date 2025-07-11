@@ -152,3 +152,15 @@ export const useUserStore = defineStore("user", () => {
     isAlter,
   };
 });
+export const useLayoutStore = defineStore("layout", () => {
+  const targetHeight = ref(0);
+
+  function setTargetHeight(height: number) {
+    targetHeight.value = height;
+  }
+
+  return {
+    targetHeight,
+    setTargetHeight,
+  };
+});

@@ -1,143 +1,5 @@
 <template>
   <div class="login">
-    <!-- <div class="login-content">
-      <div class="login-content-right">
-        <div class="login-title">
-          {{ !userStore.isAlter ? "登录" : "修改密码" }}
-          <div class="fh" @click="fh" v-if="userStore.isAlter">
-            <img src="../assets/login_slices/fh.png" alt="" />
-          </div>
-        </div>
-        <el-form
-          :model="form"
-          ref="formRef"
-          label-width=".8rem"
-          class="login-form"
-          @submit.prevent="handleLogin"
-        >
-          <div class="zh" v-if="!userStore.isAlter">
-            <div class="zh-icon">
-              <img src="../assets/login_slices/zh.png" alt="" />
-            </div>
-            <div class="zh-title">用户名：</div>
-          </div>
-          <el-form-item label="" prop="username" v-if="!userStore.isAlter">
-            <el-input
-              v-model="form.username"
-              placeholder="请输入用户名"
-              clearable
-              @keyup.enter.prevent="handleLogin"
-              class="input-class"
-            >
-              <template #prefix> </template>
-            </el-input>
-          </el-form-item>
-          <div class="zh">
-            <div class="zh-icon">
-              <img src="../assets/login_slices/mm.png" alt="" />
-            </div>
-            <div class="zh-title">密码：</div>
-          </div>
-          <el-form-item label="" prop="password">
-            <el-input
-              type="password"
-              v-model="form.password"
-              placeholder="请输入密码"
-              class="input-class"
-              clearable
-              show-password
-              @keyup.enter="handleLogin"
-            >
-              <template #prefix>
-              </template></el-input
-            >
-          </el-form-item>
-          <div class="zh" v-if="userStore.isAlter">
-            <div class="zh-icon">
-              <img src="../assets/login_slices/mm.png" alt="" />
-            </div>
-            <div class="zh-title">新密码：</div>
-          </div>
-          <el-form-item label="" prop="newpassword" v-if="userStore.isAlter">
-            <el-input
-              type="password"
-              v-model="form.newpassword"
-              placeholder="请输入新密码"
-              class="input-class"
-              clearable
-              show-password
-              @keyup.enter="handleLogin"
-            >
-              <template #prefix> </template
-            ></el-input>
-          </el-form-item>
-          <div class="zh" v-if="userStore.isAlter">
-            <div class="zh-icon">
-              <img src="../assets/login_slices/mm.png" alt="" />
-            </div>
-            <div class="zh-title">确认密码：</div>
-          </div>
-          <el-form-item label="" prop="newpassword" v-if="userStore.isAlter">
-            <el-input
-              type="password"
-              v-model="form.qrpassword"
-              placeholder="请输入新密码"
-              class="input-class"
-              clearable
-              show-password
-              @keyup.enter="handleLogin"
-            >
-              <template #prefix> </template
-            ></el-input>
-          </el-form-item>
-          <div class="zh" v-if="!userStore.isAlter">
-            <div class="zh-icon">
-              <img src="../assets/login_slices/yzm.png" alt="" />
-            </div>
-            <div class="zh-title">验证码</div>
-          </div>
-          <el-form-item label="" prop="captcha" v-if="!userStore.isAlter">
-            <div style="display: flex; align-items: center">
-              <el-input
-                v-model="form.captcha"
-                placeholder="请输入验证码"
-                style="flex: 1"
-                clearable
-                @keyup.enter="handleLogin"
-              />
-              <img
-                :src="captcha.img"
-                @click="refreshCaptcha"
-                alt="captcha"
-                style="margin-left: 0.1rem; cursor: pointer; height: 0.36rem"
-              />
-            </div>
-          </el-form-item>
-          <el-form-item>
-            <div
-              style="
-                width: 4.39rem;
-                height: 0.54rem;
-                background: #28a1fe;
-                border-radius: 0.04rem 0.04rem 0.04rem 0.04rem;
-                cursor: pointer;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                margin-top: 10vh;
-              "
-              @click="handleLogin"
-            >
-              <span
-                style="font-weight: 500; font-size: 0.18rem; color: #ffffff"
-              >
-                {{ !userStore.isAlter ? "登 录" : "确定" }}</span
-              >
-            </div>
-          </el-form-item>
-        </el-form>
-      </div>
-    </div> -->
     <div class="container"></div>
     <div class="right-login">
       <div class="login-card">
@@ -148,36 +10,37 @@
           class="login-form"
           @submit.prevent="handleLogin"
         >
-          <!-- 由于无法直接提取图片中的logo，这里使用一个占位符。请替换成您的logo图片地址 -->
-          <!-- <img
-          src="https://z3.ax1x.com/2021/11/23/oXf36I.png"
-          alt="Logo"
-          class="logo"
-        /> -->
           <h1 class="title">邯郸市生态环境局知识助手</h1>
-          <!-- <p class="subtitle">邯郸市生态环境局知识助手</p> -->
 
-          <div class="input-group">
-            <el-icon><User /></el-icon>
-            <el-form-item label="" prop="username">
+          <el-form-item label="" prop="username">
+            <div class="input-group">
+              <el-icon><User /></el-icon>
               <input
                 type="text"
                 placeholder="请输入账号"
                 v-model="form.username"
               />
-            </el-form-item>
-          </div>
+            </div>
+          </el-form-item>
 
-          <div class="input-group">
-            <el-icon><Lock /></el-icon>
-            <el-form-item>
-              <input type="password" placeholder="请输入密码" />
-            </el-form-item>
-          </div>
+          <el-form-item label="" prop="password">
+            <div class="input-group">
+              <el-icon><Lock /></el-icon>
+              <input
+                type="password"
+                placeholder="请输入密码"
+                v-model="form.password"
+              />
+            </div>
+          </el-form-item>
 
           <div class="verify-group">
             <div class="input-group">
-              <input type="text" placeholder="请输入验证码" />
+              <input
+                type="text"
+                placeholder="请输入验证码"
+                v-model="form.captcha"
+              />
             </div>
             <div class="verify-code">98G7</div>
           </div>
@@ -199,7 +62,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from "vue";
+import { onMounted, ref } from "vue";
 import { ElMessage } from "element-plus";
 import { useRouter } from "vue-router";
 import api from "@/utils/api/api";
@@ -238,44 +101,44 @@ const refreshCaptcha = () => {
   generateCaptchaUrl();
 };
 const handleLogin = () => {
-  // if (userStore.isAlter) {
-  //   handleAlterPassword();
-  //   return;
-  // }
+  if (userStore.isAlter) {
+    handleAlterPassword();
+    return;
+  }
   if (!form.value.username) {
     ElMessage.error("请输入用户名");
     return;
   }
-  // if (!form.value.password) {
-  //   ElMessage.error("请输入密码");
-  //   return;
-  // }
-  // if (!form.value.captcha) {
-  //   ElMessage.error("请输入验证码");
-  //   return;
-  // }
-  // api("chat.login", {
-  //   username: form.value.username,
-  //   password: encrypt(form.value.password),
-  //   code: form.value.captcha,
-  //   uuid: captcha.value.uuid,
-  // }).then((res) => {
-  //   ElMessage.success("登录成功");
-  //   userStore.setUser({
-  //     id: captcha.value.uuid,
-  //     username: form.value.username,
-  //   });
-  //   initChat();
-  //   setToken(res.token, "");
-  //   setToken(
-  //     JSON.stringify({
-  //       username: form.value.username,
-  //       userid: captcha.value.uuid,
-  //     }),
-  //     "userInfo"
-  //   );
-  //   router.push("/index");
-  // });
+  if (!form.value.password) {
+    ElMessage.error("请输入密码");
+    return;
+  }
+  if (!form.value.captcha) {
+    ElMessage.error("请输入验证码");
+    return;
+  }
+  api("chat.login", {
+    username: form.value.username,
+    password: encrypt(form.value.password),
+    code: form.value.captcha,
+    uuid: captcha.value.uuid,
+  }).then((res) => {
+    ElMessage.success("登录成功");
+    userStore.setUser({
+      id: captcha.value.uuid,
+      username: form.value.username,
+    });
+    initChat();
+    setToken(res.token, "");
+    setToken(
+      JSON.stringify({
+        username: form.value.username,
+        userid: captcha.value.uuid,
+      }),
+      "userInfo"
+    );
+    router.push("/index");
+  });
 
   ElMessage.success("登录成功");
   userStore.setUser({
@@ -336,6 +199,9 @@ const initChat = () => {
   setBaseURL("app-yoL3dd2we7uuymUhSMJJL3t1");
   getConversations();
 };
+onMounted(() => {
+  refreshCaptcha()
+});
 </script>
 
 <style scoped lang="scss">

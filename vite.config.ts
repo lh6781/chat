@@ -27,7 +27,6 @@ export default defineConfig({
       "/chat-api": {
         target: "http://172.31.97.35:8994",
         changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/chat-api/, "/chat-api"),
       },
     },
   },
