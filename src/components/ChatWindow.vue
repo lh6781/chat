@@ -2,7 +2,7 @@
   <div class="chat-window" :class="chatWindowEdit">
     <div class="welcome" v-if="!chatStore.messages.length">
       <div>你好，欢迎使用</div>
-      <div>邯郸市生态环境局知识助手</div>
+      <div>邯郸市生态环境智慧办公助手</div>
     </div>
     <div
       class="main-container1 markhtml"

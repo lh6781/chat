@@ -4,7 +4,7 @@
       <div class="h-icon">
         <img src="@/assets/yxsc/logo.png" alt="" />
       </div>
-      <div class="h-title">邯郸市生态环境局知识助手</div>
+      <div class="h-title">邯郸市生态环境智慧办公助手</div>
     </div>
     <div class="header-right">
       <div class="lingdang">
@@ -16,7 +16,7 @@
             <img src="@/assets/chat/mrtx.png" alt="" />
           </div>
           <div class="user-name">
-            <span style="font-weight: 600">测试</span>
+            <span style="font-weight: 600">{{ username }}</span>
           </div>
           <div class="head-select">
             <el-icon class="icon"><ArrowDownBold /></el-icon>
@@ -26,12 +26,12 @@
           <el-dropdown-menu>
             <el-dropdown-item
               @click="alterPassword"
-              style="background-color: rgba(13, 65, 112, 1); color: #fff"
+           
               >修改密码</el-dropdown-item
             >
             <el-dropdown-item
               @click="handleLogout"
-              style="background-color: rgba(13, 65, 112, 1); color: #fff"
+          
               >退出登录</el-dropdown-item
             >
           </el-dropdown-menu>
@@ -51,6 +51,7 @@ import { useRouter } from "vue-router";
 const chatStore = useChatStore();
 const router = useRouter();
 const userStore = useUserStore();
+const username:any=userStore.getUsername
 const headerRef = ref<HTMLElement | null>(null);
 const layoutStore = useLayoutStore();
 
@@ -136,14 +137,14 @@ const alterPassword = () => {
   padding: 0rem !important;
 }
 
-.el-dropdown__popper.el-popper[data-popper-placement^="bottom"]
+/* .el-dropdown__popper.el-popper[data-popper-placement^="bottom"]
   .el-popper__arrow:before {
   background: rgba(13, 65, 112, 1) !important;
 }
 .el-popper.is-light,
 .el-popper.is-light > .el-popper__arrow:before {
   border: none !important;
-}
+} */
 .el-tooltip__trigger:focus {
   outline: none;
 }

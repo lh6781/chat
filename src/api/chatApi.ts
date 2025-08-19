@@ -10,17 +10,8 @@ import { ElMessage, ElMessageBox, ElNotification } from "element-plus";
 // 允许任何格式的 API 响应
 interface ApiResponse extends Record<string, any> {}
 // 知识问答 app-yoL3dd2we7uuymUhSMJJL3t1
-// AI写作 app-yoL3dd2we7uuymUhSMJJL3t1
-// 智查 app-vuJEWluzaYyGvFwL7RyeoxxL
-// export let baseURL = "http://172.31.97.35:5666/v1"; //正式服
-// const { protocol, hostname } = window.location;
-
-// export let baseURL =
-//   hostname === "localhost" || hostname === "127.0.0.1"
-//     ? "http://172.31.97.35" // 本地开发指定地址
-//     : window.location.origin; // 正式服使用当前访问地址
-
-// console.log("baseURL", baseURL);
+// 帮我写作 app-yoL3dd2we7uuymUhSMJJL3t1
+// 环境质量 app-lFDHWNw03a8S8f2z66yLW67f
 
 export let token = "app-yoL3dd2we7uuymUhSMJJL3t1";
 export const setBaseURL = (param: string) => {

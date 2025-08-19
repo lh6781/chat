@@ -14,6 +14,8 @@ const route = useRoute();
 const router = useRouter();
 const userStore = useUserStore();
 const token = getToken("userInfo");
+console.log('token',token);
+
 if (!token) {
   router.push("/login");
 }

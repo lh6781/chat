@@ -250,7 +250,6 @@ const processRetrieverResources = (resources: any) => {
     if (resource.name) {
       documentName = resource.name.replace(".md", ".pdf");
     } else {
-      d;
       documentName = resource.document_name.replace(".md", ".pdf");
     }
 
@@ -286,6 +285,8 @@ const jczd = (item: any, index: any) => {
   } else if (index == 1) {
     setBaseURL("app-yoL3dd2we7uuymUhSMJJL3t1");
   } else if (index == 2) {
+    // app-BiPuPPoT6CNiGmSrvX5TTjHh 测试
+    // app-lFDHWNw03a8S8f2z66yLW67f 非测试
     setBaseURL("app-lFDHWNw03a8S8f2z66yLW67f");
   }
   getConversations();
@@ -528,10 +529,10 @@ watch(
   padding: 0rem !important;
 }
 
-.el-dropdown__popper.el-popper[data-popper-placement^="bottom"]
+/* .el-dropdown__popper.el-popper[data-popper-placement^="bottom"]
   .el-popper__arrow:before {
   background: rgba(13, 65, 112, 1) !important;
-}
+} */
 .el-popper.is-light,
 .el-popper.is-light > .el-popper__arrow:before {
   border: none !important;

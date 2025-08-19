@@ -26,7 +26,7 @@ service.interceptors.request.use(
     if (token === undefined || token === "undefined") {
       localStorage.clear();
       removeToken();
-      removeToken('userInfo');
+      removeToken("userInfo");
     }
 
     if (isToken && token) {
@@ -46,7 +46,7 @@ service.interceptors.request.use(
       } else {
         config.data = config.params;
         config.params = null;
-        // config.url += `?Authorization=${token}`;
+        // config.url += `?token=${token}`;
         if (config.urlParams) {
           config.url += `&${config.urlParams}`;
         }
@@ -64,7 +64,7 @@ service.interceptors.request.use(
 service.interceptors.response.use(
   (res: any) => {
     const code = res.data.code || res.data.status || 200;
-    const msg = errorCode[code] || res.data.msg || errorCode["default"];
+    let msg:any = errorCode[code] || res.data.msg || errorCode["default"];
 
     if (
       res.request.responseType === "blob" ||
@@ -90,7 +90,7 @@ service.interceptors.response.use(
       //   });
       // }
       removeToken();
-      removeToken('userInfo');
+      removeToken("userInfo");
       router.push("/login");
       ElMessage({
         message: "无效的会话，或者会话已过期，请重新登录。",
@@ -98,6 +98,9 @@ service.interceptors.response.use(
       });
       return Promise.reject("无效的会话，或者会话已过期，请重新登录。");
     } else if (code === 500) {
+      if (res.data.message) {
+        msg = res.data.message;
+      }
       ElMessage({
         message: msg,
         type: "error",

@@ -6,6 +6,9 @@ export default {
       auth: false,
       method: "post",
       loading: true,
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
     },
     //登录验证码
     captchaImage: {
@@ -22,11 +25,23 @@ export default {
       loading: true,
     },
     //修改密码
-    updatePwd: {
-      url: "/system/user/profile/updatePwd",
+    updatePassword: {
+      url: "/user/update-password",
       auth: false,
       method: "put",
       loading: true,
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+    },
+    forceUpdatePassword: {
+      url: "/force-update-password",
+      auth: false,
+      method: "put",
+      loading: true,
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
     },
     //反馈
     add: {

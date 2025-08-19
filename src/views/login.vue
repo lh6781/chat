@@ -3,14 +3,121 @@
     <div class="container"></div>
     <div class="right-login">
       <div class="login-card">
+        <el-form v-if="userStore.isAlter">
+          <div class="login-title">
+            修改密码
+            <div class="fh" @click="fh">
+              <img src="../assets/login_slices/fh.png" alt="" />
+            </div>
+          </div>
+          <div class="xgmm">
+            <div class="zh">
+              <div class="zh-icon">
+                <el-icon><Lock /></el-icon>
+              </div>
+              <div class="zh-title">旧密码：</div>
+            </div>
+            <el-form-item label="" prop="newpassword" class="input-group w350">
+              <input
+                :type="showPassword ? 'text' : 'password'"
+                placeholder="请输入旧密码"
+                v-model="form.password"
+              />
+              <span
+                @click="togglePassword"
+                style="
+                  position: absolute;
+                  right: 8px;
+                  top: 50%;
+                  transform: translateY(-50%);
+                  cursor: pointer;
+                  color: #999;
+                "
+              >
+                <el-icon v-if="showPassword"><View /></el-icon>
+                <el-icon v-else><Hide /></el-icon>
+              </span>
+            </el-form-item>
+          </div>
+
+          <div class="xgmm">
+            <div class="zh">
+              <div class="zh-icon">
+                <el-icon><Lock /></el-icon>
+              </div>
+              <div class="zh-title">新密码：</div>
+            </div>
+
+            <el-form-item label="" prop="newpassword" class="input-group w350">
+              <input
+                :type="showPassword ? 'text' : 'password'"
+                placeholder="请输入新密码"
+                v-model="form.newpassword"
+              />
+              <span
+                @click="togglePassword"
+                style="
+                  position: absolute;
+                  right: 8px;
+                  top: 50%;
+                  transform: translateY(-50%);
+                  cursor: pointer;
+                  color: #999;
+                "
+              >
+                <el-icon v-if="showPassword"><View /></el-icon>
+                <el-icon v-else><Hide /></el-icon>
+              </span>
+            </el-form-item>
+          </div>
+          <div class="xgmm">
+            <div class="zh">
+              <div class="zh-icon">
+                <el-icon><Lock /></el-icon>
+              </div>
+              <div class="zh-title">确认密码：</div>
+            </div>
+            <el-form-item label="" prop="newpassword" class="input-group w350">
+              <input
+                :type="showPassword ? 'text' : 'password'"
+                placeholder="确认密码"
+                v-model="form.qrpassword"
+              />
+              <span
+                @click="togglePassword"
+                style="
+                  position: absolute;
+                  right: 8px;
+                  top: 50%;
+                  transform: translateY(-50%);
+                  cursor: pointer;
+                  color: #999;
+                "
+              >
+                <el-icon v-if="showPassword"><View /></el-icon>
+                <el-icon v-else><Hide /></el-icon>
+              </span>
+            </el-form-item>
+          </div>
+          <button
+            class="login-btn"
+            @click="handleAlterPassword"
+            type="button"
+            style="margin-top: 100px"
+          >
+            修改密码 &rarr;
+          </button>
+        </el-form>
+
         <el-form
           :model="form"
           ref="formRef"
           label-width=".8rem"
           class="login-form"
           @submit.prevent="handleLogin"
+          v-else
         >
-          <h1 class="title">邯郸市生态环境局知识助手</h1>
+          <h1 class="title">邯郸市生态环境智慧办公助手</h1>
 
           <el-form-item label="" prop="username">
             <div class="input-group">
@@ -24,13 +131,28 @@
           </el-form-item>
 
           <el-form-item label="" prop="password">
-            <div class="input-group">
+            <div class="input-group" style="position: relative">
               <el-icon><Lock /></el-icon>
               <input
-                type="password"
-                placeholder="请输入密码"
+                :type="showPassword ? 'text' : 'password'"
                 v-model="form.password"
+                placeholder="请输入密码"
+                style="padding-right: 2rem"
               />
+              <span
+                @click="togglePassword"
+                style="
+                  position: absolute;
+                  right: 8px;
+                  top: 50%;
+                  transform: translateY(-50%);
+                  cursor: pointer;
+                  color: #999;
+                "
+              >
+                <el-icon v-if="showPassword"><View /></el-icon>
+                <el-icon v-else><Hide /></el-icon>
+              </span>
             </div>
           </el-form-item>
 
@@ -42,17 +164,24 @@
                 v-model="form.captcha"
               />
             </div>
-            <div class="verify-code">98G7</div>
+            <div class="verify-code">
+              <img
+                :src="captcha.img"
+                @click="refreshCaptcha"
+                alt="captcha"
+                style="cursor: pointer"
+              />
+            </div>
           </div>
 
           <div class="options">
             <label>
-              <input type="checkbox" />
+              <input type="checkbox" v-model="form.remember" />
               记住密码
             </label>
           </div>
 
-          <button class="login-btn" @click="handleLogin">
+          <button class="login-btn" @click="handleLogin" type="button">
             立即登录 &rarr;
           </button>
         </el-form>
@@ -78,6 +207,7 @@ interface Form {
   captcha: string;
   newpassword?: string;
   qrpassword?: string;
+  remember?: boolean;
 }
 
 const formRef = ref();
@@ -85,14 +215,17 @@ const form = ref<Form>({
   username: "",
   password: "",
   captcha: "",
+  remember: false,
 });
 const userStore = useUserStore();
 const captcha: any = ref({});
 const router = useRouter();
 const chatStore = useChatStore();
+const showPassword = ref(false);
 const generateCaptchaUrl = () => {
   api("chat.captchaImage", {}).then((res) => {
-    res.img = `data:image/jpeg;base64,${res.img}`;
+    res.img = `data:image/jpeg;base64,${res.data.image}`;
+    res.uuid = res.data.uuid;
     captcha.value = res;
   });
 };
@@ -101,20 +234,19 @@ const refreshCaptcha = () => {
   generateCaptchaUrl();
 };
 const handleLogin = () => {
-  if (userStore.isAlter) {
-    handleAlterPassword();
-    return;
-  }
   if (!form.value.username) {
     ElMessage.error("请输入用户名");
+    refreshCaptcha();
     return;
   }
   if (!form.value.password) {
     ElMessage.error("请输入密码");
+    refreshCaptcha();
     return;
   }
   if (!form.value.captcha) {
     ElMessage.error("请输入验证码");
+    refreshCaptcha();
     return;
   }
   api("chat.login", {
@@ -122,37 +254,45 @@ const handleLogin = () => {
     password: encrypt(form.value.password),
     code: form.value.captcha,
     uuid: captcha.value.uuid,
-  }).then((res) => {
-    ElMessage.success("登录成功");
-    userStore.setUser({
-      id: captcha.value.uuid,
-      username: form.value.username,
-    });
-    initChat();
-    setToken(res.token, "");
-    setToken(
-      JSON.stringify({
+  })
+    .then((res) => {
+      userStore.setUser({
+        id: captcha.value.uuid,
         username: form.value.username,
-        userid: captcha.value.uuid,
-      }),
-      "userInfo"
-    );
-    router.push("/index");
-  });
-
-  ElMessage.success("登录成功");
-  userStore.setUser({
-    id: captcha.value.uuid,
-    username: form.value.username,
-  });
-  initChat();
-  setToken(
-    JSON.stringify({
-      username: form.value.username,
-    }),
-    "userInfo"
-  );
-  router.push("/index");
+      });
+      initChat();
+      setToken(res.data, "");
+      setToken(
+        JSON.stringify({
+          username: form.value.username,
+          userid: captcha.value.uuid,
+        }),
+        "userInfo"
+      );
+      if (res.code == 3011) {
+        ElMessage.warning(res.message);
+        userStore.isAlter = true;
+        return;
+      } else {
+        ElMessage.success("登录成功");
+        router.push("/index");
+      }
+      resetStatus();
+      if (form.value.remember) {
+        localStorage.setItem(
+          "loginInfo",
+          JSON.stringify({
+            username: form.value.username,
+            password: btoa(form.value.password), // Base64 编码
+          })
+        );
+      } else {
+        localStorage.removeItem("loginInfo");
+      }
+    })
+    .catch((e) => {
+      refreshCaptcha();
+    });
 };
 const handleAlterPassword = () => {
   if (!form.value.password) {
@@ -167,19 +307,20 @@ const handleAlterPassword = () => {
     ElMessage.error("两次输入的密码不一致");
     return;
   }
-  api("chat.updatePwd", {
-    newPassword: form.value.newpassword,
-    oldPassword: form.value.password,
+  api("chat.updatePassword", {
+    newPassword: encrypt(form.value.newpassword),
+    oldPassword: encrypt(form.value.password),
   }).then((res) => {
     ElMessage.success("修改成功");
     removeToken();
     removeToken("userInfo");
     userStore.isAlter = false;
-    form.value.password = "";
+    resetStatus();
   });
 };
 const fh = () => {
   userStore.isAlter = false;
+  resetStatus();
   router.push("/index");
 };
 const token = getToken();
@@ -199,8 +340,28 @@ const initChat = () => {
   setBaseURL("app-yoL3dd2we7uuymUhSMJJL3t1");
   getConversations();
 };
+const togglePassword = () => {
+  showPassword.value = !showPassword.value;
+};
+const resetStatus = () => {
+  form.value = {
+    username: "",
+    password: "",
+    captcha: "",
+    remember: false,
+  };
+};
 onMounted(() => {
-  refreshCaptcha()
+  refreshCaptcha();
+  if (!userStore.isAlter) {
+    const saved = localStorage.getItem("loginInfo");
+    if (saved) {
+      const info = JSON.parse(saved);
+      form.value.username = info.username;
+      form.value.password = atob(info.password); // Base64 解码
+      form.value.remember = true;
+    }
+  }
 });
 </script>
 
@@ -256,6 +417,40 @@ onMounted(() => {
       /* 根据图片位置微调，使其更靠右 */
       position: relative;
       // left: 22%;
+      .xgmm {
+        display: flex;
+        align-items: center;
+        margin-top: 60px;
+        .zh {
+          display: flex;
+          align-items: center;
+          .zh-icon {
+            font-size: 20px;
+          }
+          .zh-title {
+            font-size: 20px;
+            margin-left: 8px;
+            width: 100px;
+          }
+        }
+        .w350 {
+          width: 350px !important;
+          margin-bottom: 0px;
+        }
+      }
+      .login-title {
+        display: flex;
+        justify-content: space-between;
+        position: absolute;
+        width: 100%;
+        font-weight: 500;
+        font-size: 0.3rem;
+        top: -160px;
+        // color: #fff;
+        .fh {
+          cursor: pointer;
+        }
+      }
     }
 
     .logo {
@@ -335,6 +530,10 @@ onMounted(() => {
       background-color: #f5f5f5;
       cursor: pointer;
       user-select: none; /* 防止文本被选中 */
+      img {
+        width: 100%;
+        height: 100%;
+      }
     }
 
     .options {
