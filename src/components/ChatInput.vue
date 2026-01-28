@@ -170,7 +170,7 @@
         placement="top"
         :append-to-body="true"
         :visible-arrow="true"
-        v-if="chatStore.selectedSideIndex == 0"
+        v-if="chatStore.selectedSideIndex == 0||chatStore.selectedSideIndex == 1"
       >
         <!-- <div class="lj size"></div> -->
         <el-upload

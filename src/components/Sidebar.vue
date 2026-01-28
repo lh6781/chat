@@ -228,11 +228,11 @@ const newChat = () => {
   chatStore.showMentionBox = false;
   chatStore.abortCurrentRequest(); // 中止正在进行的流式请求
   if (chatStore.selectedSideIndex == 0) {
-    setBaseURL("app-yoL3dd2we7uuymUhSMJJL3t1");
+    setBaseURL("app-yoL3dd2we7uuymUhSMJJL3tl");
   } else if (chatStore.selectedSideIndex == 1) {
-    setBaseURL("app-yoL3dd2we7uuymUhSMJJL3t1");
+    setBaseURL("app-yoL3dd2we7uuymUhSMJJL3tl");
   } else if (chatStore.selectedSideIndex == 2) {
-    setBaseURL("app-lFDHWNw03a8S8f2z66yLW67f");
+    setBaseURL("app-BiPuPPoT6CNiGmSrvX5TTjHh");
   }
   getConversations();
   // selectedIndex.value = 2;
@@ -281,13 +281,13 @@ const jczd = (item: any, index: any) => {
   chatStore.showMentionBox = false;
   chatStore.abortCurrentRequest(); // 中止正在进行的流式请求
   if (index == 0) {
-    setBaseURL("app-yoL3dd2we7uuymUhSMJJL3t1");
+    setBaseURL("app-yoL3dd2we7uuymUhSMJJL3tl");
   } else if (index == 1) {
-    setBaseURL("app-yoL3dd2we7uuymUhSMJJL3t1");
+    setBaseURL("app-yoL3dd2we7uuymUhSMJJL3tl");
   } else if (index == 2) {
-    // app-BiPuPPoT6CNiGmSrvX5TTjHh 测试
-    // app-lFDHWNw03a8S8f2z66yLW67f 非测试
-    setBaseURL("app-lFDHWNw03a8S8f2z66yLW67f");
+    // app-yoL3dd2we7uuymUhSMJJL3tl 测试
+    // app-BiPuPPoT6CNiGmSrvX5TTjHh 非测试
+    setBaseURL("app-BiPuPPoT6CNiGmSrvX5TTjHh");
   }
   getConversations();
 };

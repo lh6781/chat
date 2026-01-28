@@ -9,11 +9,11 @@ import axios, {
 import { ElMessage, ElMessageBox, ElNotification } from "element-plus";
 // 允许任何格式的 API 响应
 interface ApiResponse extends Record<string, any> {}
-// 知识问答 app-yoL3dd2we7uuymUhSMJJL3t1
-// 帮我写作 app-yoL3dd2we7uuymUhSMJJL3t1
-// 环境质量 app-lFDHWNw03a8S8f2z66yLW67f
+// 知识问答 app-yoL3dd2we7uuymUhSMJJL3tl
+// 帮我写作 app-yoL3dd2we7uuymUhSMJJL3tl
+// 环境质量 app-BiPuPPoT6CNiGmSrvX5TTjHh
 
-export let token = "app-yoL3dd2we7uuymUhSMJJL3t1";
+export let token = "app-yoL3dd2we7uuymUhSMJJL3tl";
 export const setBaseURL = (param: string) => {
   token = param;
 };

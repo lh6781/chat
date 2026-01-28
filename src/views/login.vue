@@ -337,7 +337,7 @@ const initChat = () => {
   chatStore.setConversationInfo({});
   chatStore.isLoading = false;
   chatStore.triggerNewChat = true;
-  setBaseURL("app-yoL3dd2we7uuymUhSMJJL3t1");
+  setBaseURL("app-yoL3dd2we7uuymUhSMJJL3tl");
   getConversations();
 };
 const togglePassword = () => {
